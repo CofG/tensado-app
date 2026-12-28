@@ -1,0 +1,618 @@
+@import "tailwindcss" source(none);
+@source "./App.tsx";
+@source "./components";
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ========================================================
+   RED AND WHITE ENGINEERING DESIGN SYSTEMS OVERRIDES
+   ======================================================== */
+
+:root {
+  --primary-red: #dc2626;
+  --primary-red-dark: #b91c1c;
+  --primary-red-light: #fef2f2;
+}
+
+/* Global Body Override (Forces white/light theme) */
+body {
+  background-color: #f8fafc !important; /* Modern slate-50 background */
+  color: #1e293b !important; /* Charcoal slate-800 */
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+
+html, #root {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100%;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+
+.workspace-root {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+/* Ensure the main wrapping layout of App has light bg and dark text */
+.min-h-screen.bg-\[\#090d16\] {
+  background-color: #f8fafc !important;
+  color: #1e293b !important;
+}
+
+/* Ensure any absolute bg-[#090d16] divs render nicely in white/light theme */
+div.bg-\[\#090d16\],
+.bg-\[\#090d16\] {
+  background-color: #f8fafc !important;
+  color: #1e293b !important;
+}
+
+/* Professional Crimson/Red Header */
+header {
+  background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%) !important;
+  border-bottom: 3px solid #7f1d1d !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(185, 28, 28, 0.15) !important;
+}
+
+header h1,
+header h1 *,
+header h2,
+header h3,
+header h4,
+header p,
+header span,
+header div,
+header .text-white,
+header [class*="text-white"] {
+  color: #ffffff !important;
+}
+
+
+
+@media (max-width: 640px) {
+  table, tbody { display:block; min-width:0!important; width:100%; }
+  thead { position:absolute; clip-path:inset(100%); }
+  tbody tr { display:block; margin:.75rem 0; padding:.75rem; border:1px solid #cbd5e1; border-radius:16px; background:white; }
+  tbody td { display:block; padding:.35rem!important; white-space:normal; overflow-wrap:anywhere; }
+  input, select, textarea { max-width:100%; }
+}
+
+header p {
+  color: #fca5a5 !important; /* red-300 */
+}
+
+header .bg-amber-400 {
+  background-color: #ffffff !important;
+  color: #b91c1c !important;
+}
+
+header .text-amber-400 {
+  color: #ffffff !important;
+  background-color: rgba(255, 255, 255, 0.15) !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+header .bg-emerald-500\/10,
+header [class*="bg-emerald-500"] {
+  background-color: rgba(255, 255, 255, 0.15) !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+  color: #ffffff !important;
+}
+
+/* Sidebar Styling (High-Contrast White & Red) */
+#app-sidebar {
+  background-color: #ffffff !important;
+  border-right: 1px solid #e2e8f0 !important;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.02) !important;
+}
+
+#app-sidebar .border-slate-800,
+#app-sidebar [class*="border-slate-800"] {
+  border-color: #f1f5f9 !important;
+}
+
+#sidebar-user-card {
+  background-color: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+}
+
+#sidebar-user-card p {
+  color: #dc2626 !important; /* Primary Red */
+}
+
+#sidebar-user-card h4 {
+  color: #0f172a !important; /* dark slate-900 */
+}
+
+#sidebar-user-card p.text-slate-400,
+#sidebar-user-card p[class*="text-slate-400"] {
+  color: #64748b !important; /* slate-500 */
+}
+
+/* Sidebar Menu Navigation Buttons */
+#app-sidebar button {
+  font-family: inherit !important;
+}
+
+/* Inactive Buttons */
+#app-sidebar button.text-slate-300,
+#app-sidebar button[class*="text-slate-300"] {
+  color: #475569 !important; /* slate-600 */
+}
+
+#app-sidebar button.text-slate-300:hover,
+#app-sidebar button[class*="text-slate-300"]:hover {
+  background-color: #f1f5f9 !important; /* slate-100 */
+  color: #0f172a !important;
+}
+
+/* Active Buttons (Primary Red Action State) */
+#app-sidebar button.bg-amber-400,
+#app-sidebar button[class*="bg-amber-400"] {
+  background-color: #dc2626 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 6px -1px rgba(220, 38, 38, 0.12), 0 2px 4px -1px rgba(220, 38, 38, 0.08) !important;
+}
+
+#app-sidebar button.bg-amber-400 span,
+#app-sidebar button.bg-amber-400 svg,
+#app-sidebar button[class*="bg-amber-400"] span,
+#app-sidebar button[class*="bg-amber-400"] svg {
+  color: #ffffff !important;
+}
+
+/* Badges inside sidebar */
+#app-sidebar .bg-rose-500 {
+  background-color: #dc2626 !important;
+  color: #ffffff !important;
+}
+
+#app-sidebar .bg-amber-500 {
+  background-color: #fca5a5 !important;
+  color: #7f1d1d !important;
+}
+
+#app-sidebar .bg-slate-950 {
+  background-color: rgba(0, 0, 0, 0.05) !important;
+  color: #dc2626 !important;
+}
+
+/* Logout button */
+#btn-sidebar-logout {
+  background-color: #fef2f2 !important;
+  border-color: #fee2e2 !important;
+  color: #dc2626 !important;
+}
+
+#btn-sidebar-logout:hover {
+  background-color: #fecaca !important;
+  color: #991b1b !important;
+}
+
+/* Universal White/Light Card Containers overrides */
+.bg-\[\#0d1527\] {
+  background-color: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #1e293b !important;
+  box-shadow: 0 4px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.02) !important;
+}
+
+/* Acceso unificado card styling (adds an elegant top crimson border) */
+.w-full.max-w-md.bg-\[\#0d1527\] {
+  border-top: 5px solid #dc2626 !important;
+  border-radius: 1rem !important;
+}
+
+/* Title colors inside cards */
+.bg-\[\#0d1527\] h1,
+.bg-\[\#0d1527\] h2,
+.bg-\[\#0d1527\] h3,
+.bg-\[\#0d1527\] h4,
+.bg-\[\#0d1527\] font-sans,
+h1.text-white,
+h2.text-white,
+h3.text-white,
+h4.text-white {
+  color: #0f172a !important; /* dark slate-900 */
+}
+
+/* Text and subtitle color mappings for readability on light theme */
+.text-slate-400,
+[class*="text-slate-400"] {
+  color: #475569 !important; /* slate-600 */
+}
+
+.text-slate-300,
+[class*="text-slate-300"] {
+  color: #1e293b !important; /* slate-800 */
+}
+
+.text-slate-200,
+[class*="text-slate-200"] {
+  color: #0f172a !important; /* slate-900 */
+}
+
+.text-slate-500,
+[class*="text-slate-500"] {
+  color: #64748b !important; /* slate-500 */
+}
+
+/* Ensure title text colors inside dashboards are dark */
+p.text-white,
+h3.text-white,
+span.text-white,
+span.text-slate-300 {
+  color: #1e293b !important;
+}
+
+/* Let's preserve white text for primary buttons and badges though! */
+button.bg-amber-400 span,
+button.bg-amber-400 svg,
+.bg-amber-400 span,
+.bg-amber-400 svg,
+.text-white-force {
+  color: #ffffff !important;
+}
+
+/* Secondary Panels inside cards (e.g. gray forms sections) */
+.bg-\[\#111827\]\/40 {
+  background-color: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+.bg-\[\#111827\] {
+  background-color: #f1f5f9 !important;
+  color: #1e293b !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+.bg-slate-900\/60,
+.bg-slate-900\/50,
+.bg-slate-900\/40,
+.bg-slate-900\/20,
+.bg-slate-900,
+.bg-slate-950 {
+  background-color: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* Force borders inside client and admin panels */
+.border-slate-800,
+.border-slate-700,
+.border-slate-800\/80,
+.border-slate-800\/60,
+.border-slate-900 {
+  border-color: #cbd5e1 !important;
+}
+
+/* Divider colors */
+.divide-slate-800\/60 > * + * {
+  border-color: #cbd5e1 !important;
+}
+
+/* Form inputs & textareas & selects custom light styling with high accessibility */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+input[type="time"],
+select,
+textarea {
+  background-color: #ffffff !important;
+  border: 1.5px solid #cbd5e1 !important;
+  color: #0f172a !important;
+  font-weight: 500 !important;
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+input[type="number"]:focus,
+input[type="date"]:focus,
+input[type="time"]:focus,
+select:focus,
+textarea:focus {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.15) !important;
+  outline: none !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #94a3b8 !important; /* slate-400 */
+}
+
+/* Primary Amber Button mapped to Red Action Buttons */
+button.bg-amber-400,
+.bg-amber-400,
+input[type="submit"] {
+  background-color: #dc2626 !important;
+  color: #ffffff !important;
+  border: none !important;
+  font-weight: 600 !important;
+}
+
+button.bg-amber-400:hover,
+.bg-amber-400:hover {
+  background-color: #b91c1c !important;
+}
+
+/* Secondary Button (Sincronizar, etc.) */
+button.bg-\[\#111827\],
+.bg-\[\#111827\] {
+  background-color: #f1f5f9 !important;
+  color: #475569 !important;
+  border: 1.5px solid #cbd5e1 !important;
+}
+
+button.bg-\[\#111827\]:hover,
+.bg-\[\#111827\]:hover {
+  background-color: #e2e8f0 !important;
+  color: #0f172a !important;
+  border-color: #94a3b8 !important;
+}
+
+/* Amber text / icon colors mapped to Red */
+.text-amber-400 {
+  color: #dc2626 !important;
+}
+
+/* Tables light-theme styling */
+table {
+  background-color: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+thead tr,
+tr.bg-slate-900\/40 {
+  background-color: #f1f5f9 !important;
+}
+
+thead th {
+  color: #475569 !important;
+  border-bottom: 2px solid #cbd5e1 !important;
+  font-weight: 700 !important;
+}
+
+tbody tr {
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+tbody tr:hover {
+  background-color: #f8fafc !important;
+}
+
+tbody td {
+  color: #334155 !important;
+}
+
+tbody td.text-white {
+  color: #0f172a !important;
+}
+
+/* Status Badges Overrides */
+/* Approved / Accepted (Emerald Light) */
+.bg-emerald-500\/15 {
+  background-color: #f0fdf4 !important;
+  color: #166534 !important;
+  border: 1px solid #bbf7d0 !important;
+}
+
+/* Rejected (Rose Light) */
+.bg-rose-500\/15 {
+  background-color: #fef2f2 !important;
+  color: #991b1b !important;
+  border: 1px solid #fecaca !important;
+}
+
+/* Pending (Amber Light) */
+.bg-amber-500\/15,
+.bg-amber-400\/10 {
+  background-color: #fffbeb !important;
+  color: #92400e !important;
+  border: 1px solid #fde68a !important;
+}
+
+/* Alternativa / Proposal (Blue Light) */
+.bg-sky-500\/15,
+.bg-sky-400\/10 {
+  background-color: #f0f9ff !important;
+  color: #075985 !important;
+  border: 1px solid #bae6fd !important;
+}
+
+/* Calendar month navigator box */
+.bg-slate-950 {
+  background-color: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+}
+
+.bg-slate-950 button {
+  background-color: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #475569 !important;
+}
+
+.bg-slate-950 button:hover {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+.bg-slate-950 span.text-amber-400 {
+  color: #dc2626 !important;
+}
+
+/* Calendar Month Day Cells grid styling */
+.grid-cols-7 .bg-slate-950\/40 {
+  background-color: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+
+.bg-slate-950\/20 {
+  background-color: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+}
+
+.bg-slate-900\/60.border-slate-800 {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* Day cell highlight for selected date */
+.bg-slate-900\/60.border-amber-400 {
+  background-color: #fef2f2 !important;
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.2) !important;
+}
+
+.bg-slate-900\/60.border-amber-400 span {
+  color: #dc2626 !important;
+  font-weight: 800 !important;
+}
+
+/* Modals overlays and content */
+.fixed.inset-0.bg-slate-950\/80 {
+  background-color: rgba(15, 23, 42, 0.4) !important; /* Modern soft slate overlay */
+  backdrop-filter: blur(4px) !important;
+}
+
+.fixed.inset-0 .bg-\[\#0d1527\] {
+  background-color: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* Alerts box */
+.bg-rose-500\/10 {
+  background-color: #fef2f2 !important;
+  border-color: #fca5a5 !important;
+}
+
+.bg-rose-500\/10 h4 {
+  color: #991b1b !important;
+}
+
+.bg-rose-500\/10 p {
+  color: #7f1d1d !important;
+}
+
+.bg-rose-500\/10 strong {
+  color: #000000 !important;
+}
+
+.bg-rose-500\/10 .bg-slate-950\/40 {
+  background-color: #ffffff !important;
+  border-color: #fca5a5 !important;
+  color: #7f1d1d !important;
+}
+
+/* Toast Notifications White-Text Override */
+#custom-toast-notification p {
+  color: #ffffff !important;
+}
+
+/* Footer override */
+footer {
+  background-color: #ffffff !important;
+  border-top: 1px solid #cbd5e1 !important;
+  color: #475569 !important;
+}
+
+footer p {
+  color: #475569 !important;
+}
+
+/* Element Type Badges Overrides (Light-theme optimized with high contrast) */
+.bg-emerald-500\/10 {
+  background-color: #f0fdf4 !important;
+  color: #15803d !important;
+  border-color: #bbf7d0 !important;
+}
+
+.bg-sky-500\/10 {
+  background-color: #f0f9ff !important;
+  color: #0369a1 !important;
+  border-color: #bae6fd !important;
+}
+
+.bg-amber-500\/10 {
+  background-color: #fffbeb !important;
+  color: #b45309 !important;
+  border-color: #fde68a !important;
+}
+
+.bg-slate-500\/10 {
+  background-color: #f8fafc !important;
+  color: #475569 !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* ========================================================
+   HEADER OVERRIDES - FORCE RED LOGO & WHITE HEADER TEXT
+   ======================================================== */
+header .logo-bj {
+  color: #dc2626 !important;
+}
+
+header .api-status-dot {
+  background-color: #34d399 !important;
+}
+
+header span.text-white,
+header .text-white,
+header h1,
+header h1 span {
+  color: #ffffff !important;
+}
+
+/* The same layout runs in the phone's embedded viewport and Expo web. */
+@media (max-width: 767px) {
+  .tensado-shell { width: 100%; max-width: 100%; min-width: 0; overflow-x: hidden; overflow-wrap: anywhere; box-sizing: border-box; }
+  .tensado-shell > header { padding: 0 0.75rem; gap: 0.5rem; }
+  .tensado-shell > .flex-grow { padding-inline: 1rem; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
+  .tensado-shell main { width: 100%; max-width: 100%; min-width: 0; padding: 1rem 0; box-sizing: border-box; overflow-x: hidden; }
+  .tensado-shell :is(.flex, .grid) > * { min-width: 0; }
+  .tensado-shell :is(input, select, textarea, button) { max-width: 100%; }
+  .tensado-shell input:not([type=checkbox]):not([type=radio]), .tensado-shell select, .tensado-shell textarea {
+    width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;
+  }
+  .tensado-shell select { overflow: hidden; text-overflow: ellipsis; }
+  .tensado-shell main .justify-between:not(.flex-col) { flex-wrap: wrap; }
+  .tensado-shell main :is(.p-5,.p-6,.p-8) { padding: .875rem; }
+  .tensado-shell table { display:block; width:100%; max-width:100%; min-width:0!important; box-sizing:border-box; }
+  .tensado-shell thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(100%); }
+  .tensado-shell tbody, .tensado-shell td { display:block; white-space:normal; width:100%; max-width:100%; min-width:0; box-sizing:border-box; overflow-wrap:anywhere; }
+  .tensado-shell tbody tr { display:block; width:100%; max-width:100%; min-width:0; box-sizing:border-box; border:1px solid #cbd5e1; border-radius:12px; margin:.5rem 0; padding:.625rem; }
+  .tensado-shell td { padding:.35rem!important; text-align:start; }
+  .tensado-shell .grid-cols-7 { gap:2px; padding-inline:0; letter-spacing:normal; }
+  .calendar-days > div { min-height:44px; padding:3px; border-radius:6px; }
+  .calendar-days > div > .flex { flex-direction:column; gap:3px; }
+  .calendar-days .mt-1\.5 { display:none; } /* Full schedule follows the selected day. */
+  .tensado-shell .fixed.inset-0.overflow-y-auto { align-items:flex-start; padding:.5rem; }
+  .tensado-shell .fixed.inset-0 > .max-w-6xl { padding:.875rem; margin-block:auto; max-height:calc(100dvh - 1rem); overflow-y:auto; overscroll-behavior:contain; }
+  .tensado-shell .fixed.inset-0:not(.overflow-y-auto) { overflow-y:auto; align-items:flex-start; }
+  .tensado-shell .fixed.inset-0:not(.overflow-y-auto) > div { max-height:calc(100dvh - 1rem); overflow-y:auto; overscroll-behavior:contain; }
+  #custom-toast-notification { inset-inline:.75rem; max-width:none; }
+}
+
+
