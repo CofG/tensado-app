@@ -6,14 +6,20 @@ import * as SecureStore from "expo-secure-store";
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import Workspace from "./mobile-ui/Workspace";
+import { olvidarSesion, prepararNotificaciones, revisarRespuesta } from "./notificaciones"; // NOTIFICACIONES - Gary Choquehuanca
+
+prepararNotificaciones().catch(() => {}); // NOTIFICACIONES - Gary Choquehuanca
 
 const origins = [process.env.EXPO_PUBLIC_AUTH_API_URL, process.env.EXPO_PUBLIC_TENSADO_API_URL, process.env.EXPO_PUBLIC_CRM_API_URL].filter(Boolean).map(url => new URL(url).origin);
 async function transport(url, options) {
   if (!origins.includes(new URL(url).origin)) throw new Error("Destino de API desconocido");
   const res = await fetch(url, options);
-  return { status: res.status, body: await res.text() };
+  const respuesta = { status: res.status, body: await res.text() };
+  revisarRespuesta(url, options, respuesta); // NOTIFICACIONES - Gary Choquehuanca
+  return respuesta;
 }
 async function persist(token) {
+  if (!token) olvidarSesion(); // NOTIFICACIONES - Gary Choquehuanca
   if (Platform.OS === "web") return;
   if (token) await SecureStore.setItemAsync("tensado.session", token);
   else await SecureStore.deleteItemAsync("tensado.session");
