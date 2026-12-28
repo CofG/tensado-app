@@ -4647,10 +4647,10 @@ export const AdminContent: React.FC<AdminContentProps> = ({
             <div className="border-b border-slate-100 pb-3 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
               <div>
                 <h3 className="text-sm font-bold text-slate-800 font-mono uppercase tracking-wider flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-red-600" /> Planificación de Obras Agrupadas por Día (Aprobaciones In-Place)
+                  <Calendar className="w-4 h-4 text-red-600" /> Planificación de Obras Agrupadas por Día (Solo Lectura)
                 </h3>
                 <p className="text-[11px] text-slate-500 mt-1">
-                  Visualizando y gestionando individualmente cada elemento (tensado, pernos, arriostres) programado para el día seleccionado: <strong className="text-red-700 font-mono bg-red-50 px-2 py-0.5 rounded border border-red-200">{filterDate}</strong>
+                  Visualizando en modo solo lectura cada elemento (anclajes, pernos, arriostres) programado para el día seleccionado: <strong className="text-red-700 font-mono bg-red-50 px-2 py-0.5 rounded border border-red-200">{filterDate}</strong>. El dictamen (aprobar o rechazar) se realiza desde &quot;Bandeja Recibidos&quot;.
                 </p>
               </div>
 
@@ -4716,36 +4716,10 @@ export const AdminContent: React.FC<AdminContentProps> = ({
                               </p>
                             )}
                             
-                            {/* Botones de acción individual para Admin (Sinergia de Aprobación Individual) */}
-                            {currentUser?.rol === "ADMINISTRADOR" && String(item.estado) === "PENDIENTE" && (
-                              <div className="flex gap-1.5 mt-1.5 pt-1.5 border-t border-slate-200 justify-end">
-                                {puede(currentUser?.permisos, MODULOS.BANDEJA, "APROBAR") && (
-                                <button
-                                  type="button"
-                                  onClick={() => handleUpdateIndividualItemStatus(item, "ACEPTADO")}
-                                  className={`px-2 py-1 rounded text-[9px] font-mono font-bold uppercase cursor-pointer transition ${
-                                    item.estado === "ACEPTADO" || item.estado === "APROBADO"
-                                      ? "bg-emerald-600 text-white font-black shadow-sm"
-                                      : "bg-white text-emerald-700 hover:bg-emerald-50 border border-emerald-300"
-                                  }`}
-                                >
-                                  🟢 APROBAR
-                                </button>
-                                )}
-                                {puede(currentUser?.permisos, MODULOS.BANDEJA, "RECHAZAR") && (
-                                <button
-                                  type="button"
-                                  onClick={() => handleUpdateIndividualItemStatus(item, "RECHAZADO")}
-                                  className={`px-2 py-1 rounded text-[9px] font-mono font-bold uppercase cursor-pointer transition ${
-                                    item.estado === "RECHAZADO"
-                                      ? "bg-rose-600 text-white font-black shadow-sm"
-                                      : "bg-white text-rose-700 hover:bg-rose-50 border border-rose-300"
-                                  }`}
-                                >
-                                  🔴 RECHAZAR
-                                </button>
-                                )}
-                              </div>
+                            {String(item.estado) === "PENDIENTE" && (
+                              <p className="mt-1.5 pt-1.5 border-t border-slate-200 text-[10px] font-mono text-slate-500 italic">
+                                Dictamen disponible en &quot;Bandeja Recibidos&quot;.
+                              </p>
                             )}
                           </div>
                         ))}
@@ -4754,7 +4728,7 @@ export const AdminContent: React.FC<AdminContentProps> = ({
 
                     <div className="border-t border-slate-150 pt-2.5 flex justify-between items-center text-xs font-mono">
                       <span className="text-slate-500">Total Puntos de Obra:</span>
-                      <strong className="text-red-600 font-black text-sm">{grp.totalPoints} anclajes</strong>
+                      <strong className="text-red-600 font-black text-sm">{grp.totalPoints} puntos</strong>
                     </div>
                   </div>
                 ))}
