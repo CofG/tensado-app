@@ -171,7 +171,7 @@ export const getIndividualItemsForDate = (requests: any[], targetDateStr: string
           parentId: req.id,
           nombre_obra: req.nombre_obra,
           nombre_cliente: req.nombre_cliente || "Cliente",
-          empresa_cliente: req.empresa_cliente || "Constructora Mandante",
+          empresa_cliente: req.empresa_cliente || "Sin empresa registrada", // MODIFICADO - Gary Choquehuanca: muestra la empresa real del cliente
           cliente_id: req.cliente_id,
           tipo_elemento: req.tipo_elemento || "Elementos",
           cantidad_tensados: req.cantidad_tensados || 0,
@@ -199,7 +199,7 @@ export const getIndividualItemsForDate = (requests: any[], targetDateStr: string
                   parentId: req.id,
                   nombre_obra: req.nombre_obra,
                   nombre_cliente: req.nombre_cliente || "Cliente",
-                  empresa_cliente: req.empresa_cliente || "Constructora Mandante",
+                  empresa_cliente: req.empresa_cliente || "Sin empresa registrada", // MODIFICADO - Gary Choquehuanca: muestra la empresa real del cliente
                   cliente_id: req.cliente_id,
                   tipo_elemento: el.tipo || "Tensado",
                   cantidad_tensados: el.puntos || 0,
@@ -231,7 +231,7 @@ export const getIndividualItemsForDate = (requests: any[], targetDateStr: string
                   parentId: req.id,
                   nombre_obra: req.nombre_obra,
                   nombre_cliente: req.nombre_cliente || "Cliente",
-                  empresa_cliente: req.empresa_cliente || "Constructora Mandante",
+                  empresa_cliente: req.empresa_cliente || "Sin empresa registrada", // MODIFICADO - Gary Choquehuanca: muestra la empresa real del cliente
                   cliente_id: req.cliente_id,
                   tipo_elemento: el.tipo || "Tensado",
                   cantidad_tensados: el.puntos || 0,
@@ -275,7 +275,7 @@ export const getAllIndividualItems = (requests: any[]): FlatUnitItem[] => {
         parentId: req.id,
         nombre_obra: req.nombre_obra,
         nombre_cliente: req.nombre_cliente || "Cliente",
-        empresa_cliente: req.empresa_cliente || "Constructora Mandante",
+        empresa_cliente: req.empresa_cliente || "Sin empresa registrada", // MODIFICADO - Gary Choquehuanca: muestra la empresa real del cliente
         cliente_id: req.cliente_id,
         tipo_elemento: req.tipo_elemento || "Elementos",
         cantidad_tensados: req.cantidad_tensados || 0,
@@ -301,7 +301,7 @@ export const getAllIndividualItems = (requests: any[]): FlatUnitItem[] => {
                 parentId: req.id,
                 nombre_obra: req.nombre_obra,
                 nombre_cliente: req.nombre_cliente || "Cliente",
-                empresa_cliente: req.empresa_cliente || "Constructora Mandante",
+                empresa_cliente: req.empresa_cliente || "Sin empresa registrada", // MODIFICADO - Gary Choquehuanca: muestra la empresa real del cliente
                 cliente_id: req.cliente_id,
                 tipo_elemento: el.tipo || "Tensado",
                 cantidad_tensados: el.puntos || 0,
@@ -331,7 +331,7 @@ export const getAllIndividualItems = (requests: any[]): FlatUnitItem[] => {
                 parentId: req.id,
                 nombre_obra: req.nombre_obra,
                 nombre_cliente: req.nombre_cliente || "Cliente",
-                empresa_cliente: req.empresa_cliente || "Constructora Mandante",
+                empresa_cliente: req.empresa_cliente || "Sin empresa registrada", // MODIFICADO - Gary Choquehuanca: muestra la empresa real del cliente
                 cliente_id: req.cliente_id,
                 tipo_elemento: el.tipo || "Tensado",
                 cantidad_tensados: el.puntos || 0,
@@ -1379,7 +1379,7 @@ export default function App() {
                 const row = [
                   item.id,
                   (item.nombre_cliente || currentUser?.nombre || ""),
-                  (item.empresa_cliente || currentUser?.empresa || ""),
+                  (item.empresa_cliente || ""), // MODIFICADO - Gary Choquehuanca: el Excel lleva la empresa de cada cliente
                   (item.nombre_obra || ""),
                   el.fecha || item.fecha_tentativa,
                   el.hora || item.hora_tentativa,
@@ -1418,7 +1418,7 @@ export default function App() {
                   const row = [
                     item.id,
                     (item.nombre_cliente || currentUser?.nombre || ""),
-                    (item.empresa_cliente || currentUser?.empresa || ""),
+                    (item.empresa_cliente || ""), // MODIFICADO - Gary Choquehuanca: el Excel lleva la empresa de cada cliente
                     (item.nombre_obra || ""),
                     item.fecha_tentativa,
                     `${day} - ${el.hora || "08:00"}`,
@@ -1465,7 +1465,7 @@ export default function App() {
         const row = [
           item.id,
           (item.nombre_cliente || currentUser?.nombre || ""),
-          (item.empresa_cliente || currentUser?.empresa || ""),
+          (item.empresa_cliente || ""), // MODIFICADO - Gary Choquehuanca: el Excel lleva la empresa de cada cliente
           (item.nombre_obra || ""),
           item.fecha_tentativa,
           item.hora_tentativa,
@@ -4028,7 +4028,7 @@ const ClientContentBase: React.FC<ClientContentProps> = ({
 
     case "mis_solicitudes":
       return (
-        <div className="bg-[#0d1527] border border-slate-800 rounded-2xl p-6 md:p-8 text-left space-y-6 shadow-xl w-full">
+        <div className="bg-[#0d1527] border border-slate-800 rounded-2xl p-4 md:p-8 text-left space-y-4 md:space-y-6 shadow-xl w-full">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-4 border-b border-slate-800">
             <div>
               <h3 className="text-base font-extrabold text-white font-mono uppercase tracking-wider flex items-center gap-2.5">
@@ -4054,7 +4054,53 @@ const ClientContentBase: React.FC<ClientContentProps> = ({
               No has registrado ninguna solicitud de programación todavía.
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+            {/* -------------------------------------
+                MODIFICADO - Gary Choquehuanca
+                Soluciona: Mis Solicitudes ordenada en tarjetas en el celular.
+                ------------------------------------- */}
+            <div className="md:hidden space-y-3">
+              {getAllIndividualItems(clientHistory).map((item) => (
+                <article key={item.id} className="solicitud-card bg-white border border-slate-200 rounded-xl p-3 space-y-2.5 text-xs shadow-sm">
+                  <div className="flex justify-between items-start gap-2">
+                    <p className="min-w-0 font-bold text-slate-900 text-sm leading-tight break-words">
+                      <span className="font-mono text-red-700">#{item.parentRequest?.id || item.id}</span> {item.nombre_obra}
+                    </p>
+                    <div className="shrink-0">{renderBadgeHTML(item.estado)}</div>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    {getElementBadge(item.tipo_elemento)}
+                    <span className="font-mono font-bold text-red-700">{item.cantidad_tensados} pts</span>
+                  </div>
+                  <p className="font-mono font-bold text-slate-800">📅 {item.fecha_tentativa} · ⏰ {item.hora_tentativa} hrs</p>
+                  {item.nomenclaturas && (
+                    <p className="font-mono text-[11px] text-slate-600 break-words">IDs: {item.nomenclaturas}</p>
+                  )}
+                  <div className="flex items-end justify-between gap-3 pt-2 border-t border-slate-200">
+                    <div className="min-w-0 text-[11px]">
+                      {item.parentRequest?.fecha_hora_definitiva ? (
+                        <p className="font-bold text-emerald-700">✓ Confirmado: {item.parentRequest.fecha_hora_definitiva}</p>
+                      ) : (
+                        <p className="italic text-slate-500">
+                          {item.estado === "PENDIENTE" ? "Pendiente de dictamen" : "Sin fecha confirmada"}
+                        </p>
+                      )}
+                      {(item.parentRequest?.notas_admin || item.parentRequest?.motivo_rechazo) && (
+                        <p className="italic text-slate-600 break-words">"{item.parentRequest.notas_admin || item.parentRequest.motivo_rechazo}"</p>
+                      )}
+                    </div>
+                    <button
+                      onClick={() => handleStartEdit(item)}
+                      className="shrink-0 px-3 py-2 bg-amber-50 text-amber-800 border border-amber-300 rounded-lg text-[11px] font-bold cursor-pointer flex items-center gap-1"
+                    >
+                      <Edit className="w-3 h-3" /> {item.estado === "PENDIENTE" ? "Editar" : "Ver detalle"}
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+            {/* ------------------- FIN MODIFICACION ------------------- */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse min-w-[700px] text-xs font-mono">
                 <thead>
                   <tr className="border-b border-slate-800 text-slate-400 uppercase text-[10px] tracking-wider bg-slate-900/40">
@@ -4124,6 +4170,7 @@ const ClientContentBase: React.FC<ClientContentProps> = ({
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </div>
       );
@@ -4444,7 +4491,7 @@ export const AdminContent: React.FC<AdminContentProps> = ({
     if (!clientGroups[key]) {
       clientGroups[key] = {
         cliente: item.nombre_cliente || "Cliente Desconocido",
-        empresa: item.empresa_cliente || "Constructora Mandante",
+        empresa: item.empresa_cliente || "Sin empresa registrada", // MODIFICADO - Gary Choquehuanca: muestra la empresa real del cliente
         obra: item.nombre_obra || "Obra sin especificar",
         items: [],
         totalPoints: 0
@@ -4459,6 +4506,10 @@ export const AdminContent: React.FC<AdminContentProps> = ({
       return (
         <div className="space-y-6 w-full text-left">
           {/* Notificaciones y recordatorios críticos del Administrador */}
+          {/* -------------------------------------
+              MODIFICADO - Gary Choquehuanca
+              Soluciona: alerta, tarjetas y calendario compactos en el celular.
+              ------------------------------------- */}
           {upcomingAlerts.length > 0 && (
             <div className="bg-red-50 border border-red-200 p-4 rounded-xl text-left space-y-3">
               <div className="flex items-center gap-2">
@@ -4467,12 +4518,12 @@ export const AdminContent: React.FC<AdminContentProps> = ({
                   ⚠️ ALERTA DE PROXIMIDAD ITO (PRÓXIMAS 48 HORAS)
                 </h4>
               </div>
-              <p className="text-xs text-slate-700 pl-7">
+              <p className="text-xs text-slate-700 sm:pl-7">
                 Se detectaron <strong className="text-slate-900">{upcomingAlerts.length} programaciones</strong> registradas para tensar en las próximas 48 horas:
               </p>
-              <div className="space-y-1.5 pl-7 text-[11px] font-mono">
+              <div className="space-y-1.5 sm:pl-7 text-[11px] font-mono max-h-36 overflow-y-auto sm:max-h-none">
                 {upcomingAlerts.map((alertItem) => (
-                  <div key={alertItem.id} className="bg-white p-2 rounded border border-red-200 flex justify-between items-center shadow-xs">
+                  <div key={alertItem.id} className="bg-white p-2 rounded border border-red-200 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1 shadow-xs">
                     <span className="text-slate-800">🏗️ <strong>{alertItem.nombre_obra}</strong> ({alertItem.nombre_cliente} - {alertItem.empresa_cliente})</span>
                     <span className="text-red-700 font-bold">{alertItem.fecha_tentativa} a las {alertItem.hora_tentativa} hrs ({alertItem.cantidad_tensados} pts)</span>
                   </div>
@@ -4482,65 +4533,65 @@ export const AdminContent: React.FC<AdminContentProps> = ({
           )}
 
           {/* Tarjetas de KPIs */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white border border-slate-200 p-4 rounded-xl text-left flex items-center justify-between shadow-sm">
-              <div className="space-y-1">
-                <p className="text-[10px] font-mono text-slate-500 uppercase tracking-widest font-bold">Puntos Planificados (Día)</p>
-                <h3 className="text-2xl font-black text-red-600 font-mono">{totalPoints}</h3>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
+            <div className="bg-white border border-slate-200 p-3 sm:p-4 rounded-xl text-left flex items-start sm:items-center justify-between gap-2 shadow-sm">
+              <div className="space-y-1 min-w-0">
+                <p className="text-[10px] font-mono text-slate-500 uppercase tracking-normal sm:tracking-widest leading-tight font-bold">Puntos Planificados (Día)</p>
+                <h3 className="text-xl sm:text-2xl font-black text-red-600 font-mono">{totalPoints}</h3>
                 <p className="text-[9px] text-slate-500 font-mono">Día: {filterDate}</p>
               </div>
-              <div className="w-10 h-10 bg-red-50 text-red-600 rounded-lg flex items-center justify-center font-black text-lg font-mono border border-red-200">
+              <div className="hidden sm:flex w-10 h-10 bg-red-50 text-red-600 rounded-lg items-center justify-center font-black text-lg font-mono border border-red-200">
                 #
               </div>
             </div>
 
-            <div className="bg-white border border-slate-200 p-4 rounded-xl text-left flex items-center justify-between shadow-sm">
-              <div className="space-y-1">
-                <p className="text-[10px] font-mono text-slate-500 uppercase tracking-widest font-bold">Servicios Aceptados (Día)</p>
-                <h3 className="text-2xl font-black text-emerald-600 font-mono">{approvedSchedulesCount}</h3>
+            <div className="bg-white border border-slate-200 p-3 sm:p-4 rounded-xl text-left flex items-start sm:items-center justify-between gap-2 shadow-sm">
+              <div className="space-y-1 min-w-0">
+                <p className="text-[10px] font-mono text-slate-500 uppercase tracking-normal sm:tracking-widest leading-tight font-bold">Servicios Aceptados (Día)</p>
+                <h3 className="text-xl sm:text-2xl font-black text-emerald-600 font-mono">{approvedSchedulesCount}</h3>
                 <p className="text-[9px] text-slate-500 font-mono">Aprobados para el {filterDate}</p>
               </div>
-              <div className="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-lg flex items-center justify-center font-bold border border-emerald-200">
+              <div className="hidden sm:flex w-10 h-10 bg-emerald-50 text-emerald-600 rounded-lg items-center justify-center font-bold border border-emerald-200">
                 ✓
               </div>
             </div>
 
-            <div className="bg-white border border-slate-200 p-4 rounded-xl text-left flex items-center justify-between shadow-sm">
-              <div className="space-y-1">
-                <p className="text-[10px] font-mono text-slate-500 uppercase tracking-widest font-bold">Pendientes de Veredicto (Día)</p>
-                <h3 className="text-2xl font-black text-amber-600 font-mono">{pendingRequestsCount}</h3>
+            <div className="bg-white border border-slate-200 p-3 sm:p-4 rounded-xl text-left flex items-start sm:items-center justify-between gap-2 shadow-sm">
+              <div className="space-y-1 min-w-0">
+                <p className="text-[10px] font-mono text-slate-500 uppercase tracking-normal sm:tracking-widest leading-tight font-bold">Pendientes de Veredicto (Día)</p>
+                <h3 className="text-xl sm:text-2xl font-black text-amber-600 font-mono">{pendingRequestsCount}</h3>
                 <p className="text-[9px] text-slate-500 font-mono">Sin resolver el {filterDate}</p>
               </div>
-              <div className="w-10 h-10 bg-amber-50 text-amber-600 rounded-lg flex items-center justify-center font-bold border border-amber-200">
+              <div className="hidden sm:flex w-10 h-10 bg-amber-50 text-amber-600 rounded-lg items-center justify-center font-bold border border-amber-200">
                 ?
               </div>
             </div>
 
-            <div className="bg-white border border-slate-200 p-4 rounded-xl text-left flex items-center justify-between shadow-sm">
-              <div className="space-y-1">
-                <p className="text-[10px] font-mono text-slate-500 uppercase tracking-widest font-bold">Clientes Activos (Día)</p>
-                <h3 className="text-2xl font-black text-slate-700 font-mono">{uniqueClients}</h3>
+            <div className="bg-white border border-slate-200 p-3 sm:p-4 rounded-xl text-left flex items-start sm:items-center justify-between gap-2 shadow-sm">
+              <div className="space-y-1 min-w-0">
+                <p className="text-[10px] font-mono text-slate-500 uppercase tracking-normal sm:tracking-widest leading-tight font-bold">Clientes Activos (Día)</p>
+                <h3 className="text-xl sm:text-2xl font-black text-slate-700 font-mono">{uniqueClients}</h3>
                 <p className="text-[9px] text-slate-500 font-mono">Constructoras el {filterDate}</p>
               </div>
-              <div className="w-10 h-10 bg-slate-100 text-slate-700 rounded-lg flex items-center justify-center font-bold border border-slate-200">
+              <div className="hidden sm:flex w-10 h-10 bg-slate-100 text-slate-700 rounded-lg items-center justify-center font-bold border border-slate-200">
                 👥
               </div>
             </div>
           </div>
 
           {/* Calendario Mensual */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-6 text-left space-y-4 shadow-sm">
+          <div className="bg-white border border-slate-200 rounded-2xl p-3 sm:p-6 text-left space-y-3 sm:space-y-4 shadow-sm">
             <div className="border-b border-slate-100 pb-3.5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
               <div>
                 <h3 className="text-sm font-bold text-slate-800 font-mono uppercase tracking-wider flex items-center gap-2">
                   <Calendar className="w-4 h-4 text-red-600" /> Programación de Obras en Calendario Mensual
                 </h3>
-                <p className="text-[11px] text-slate-500 mt-0.5">
+                <p className="hidden sm:block text-[11px] text-slate-500 mt-0.5">
                   Visualiza todos los servicios aprobados por día. Haz clic en cualquier día para filtrar las obras y ver los puntos agendados.
                 </p>
               </div>
 
-              <div className="flex items-center gap-3 bg-slate-100 p-1.5 rounded-xl border border-slate-200 font-mono text-xs">
+              <div className="flex items-center justify-between w-full sm:w-auto gap-3 bg-slate-100 p-1.5 rounded-xl border border-slate-200 font-mono text-xs">
                 <button
                   type="button"
                   onClick={handlePrevMonth}
@@ -4562,7 +4613,7 @@ export const AdminContent: React.FC<AdminContentProps> = ({
             </div>
 
             <div>
-              <div className="grid grid-cols-7 gap-2 mb-2 text-center text-[10px] font-mono font-bold text-slate-600 uppercase tracking-widest bg-slate-100/80 p-2 rounded-lg border border-slate-200">
+              <div className="grid grid-cols-7 gap-1 sm:gap-2 mb-2 text-center text-[10px] font-mono font-bold text-slate-600 uppercase tracking-normal sm:tracking-widest bg-slate-100/80 py-1.5 sm:p-2 rounded-lg border border-slate-200">
                 <div>Dom</div>
                 <div>Lun</div>
                 <div>Mar</div>
@@ -4572,11 +4623,11 @@ export const AdminContent: React.FC<AdminContentProps> = ({
                 <div>Sáb</div>
               </div>
 
-              <div className="calendar-days grid grid-cols-7 gap-2">
+              <div className="calendar-days grid grid-cols-7 gap-1 sm:gap-2">
                 {calendarDays.map((day, idx) => {
                   if (!day.day) {
                     return (
-                      <div key={`empty-${idx}`} className="bg-slate-50 opacity-40 border border-slate-100 rounded-xl min-h-[90px] p-2"></div>
+                      <div key={`empty-${idx}`} className="bg-slate-50 opacity-40 border border-slate-100 rounded-xl min-h-[44px] sm:min-h-[90px] p-1 sm:p-2"></div>
                     );
                   }
 
@@ -4594,7 +4645,7 @@ export const AdminContent: React.FC<AdminContentProps> = ({
                           setFilterDate(day.dateStr);
                         }
                       }}
-                      className={`bg-white border rounded-xl min-h-[95px] p-2 flex flex-col justify-between transition-all hover:bg-slate-50 cursor-pointer ${
+                      className={`bg-white border rounded-xl min-h-[44px] sm:min-h-[95px] p-1 sm:p-2 flex flex-col justify-between transition-all hover:bg-slate-50 cursor-pointer ${
                         isSelected 
                           ? "border-red-500 ring-2 ring-red-500/10 bg-red-50/10 shadow-sm" 
                           : "border-slate-200"
@@ -4606,15 +4657,15 @@ export const AdminContent: React.FC<AdminContentProps> = ({
                         </span>
                         <div className="flex gap-1">
                           {dayPending.length > 0 && (
-                            <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse" title={`${dayPending.length} pendientes`}></span>
+                            <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-amber-400 animate-pulse" title={`${dayPending.length} pendientes`}></span>
                           )}
                           {dayApproved.length > 0 && (
-                            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" title={`${dayApproved.length} aprobados`}></span>
+                            <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-400" title={`${dayApproved.length} aprobados`}></span>
                           )}
                         </div>
                       </div>
 
-                      <div className="mt-1.5 space-y-1 overflow-hidden flex-grow flex flex-col justify-end">
+                      <div className="hidden sm:flex mt-1.5 space-y-1 overflow-hidden flex-grow flex-col justify-end">
                         {dayApproved.slice(0, 4).map((item, subIdx) => (
                           <div
                             key={`${item.id}-${subIdx}`}
@@ -4641,6 +4692,7 @@ export const AdminContent: React.FC<AdminContentProps> = ({
               </div>
             </div>
           </div>
+          {/* ------------------- FIN MODIFICACION ------------------- */}
 
           {/* Planificación agrupada por día */}
           <div className="bg-white border border-slate-200 rounded-2xl p-6 text-left space-y-4 shadow-sm">
@@ -5238,9 +5290,14 @@ export const AdminContent: React.FC<AdminContentProps> = ({
             {/* Formulario de Alta Manual */}
             <div className="xl:col-span-5 bg-[#0d1527] border border-slate-800 rounded-2xl p-6 space-y-4 shadow-lg flex flex-col justify-start">
               <div className="border-b border-slate-800 pb-3">
+                {/* -------------------------------------
+                    MODIFICADO - Gary Choquehuanca
+                    Soluciona: se quita el término "Mandante" de los títulos.
+                    ------------------------------------- */}
                 <h3 className="text-sm font-bold text-white font-mono uppercase tracking-wider flex items-center gap-2">
-                  {editingClient ? "✏️ Editar Perfil de Cliente Mandante" : "👥 Registro Manual de Clientes Mandantes"}
+                  {editingClient ? "✏️ Editar Perfil de Cliente" : "👥 Registro Manual de Clientes"}
                 </h3>
+                {/* ------------------- FIN MODIFICACION ------------------- */}
                 <p className="text-[11px] text-slate-400 mt-1 font-sans">
                   {editingClient
                     ? "Modifica las credenciales, empresa constructora y obras asignadas de este cliente."
@@ -5354,9 +5411,14 @@ export const AdminContent: React.FC<AdminContentProps> = ({
             <div className="xl:col-span-7 bg-[#0d1527] border border-slate-800 rounded-2xl p-6 space-y-4 shadow-lg flex flex-col">
               <div className="border-b border-slate-800 pb-3 flex justify-between items-center">
                 <div>
+                  {/* -------------------------------------
+                      MODIFICADO - Gary Choquehuanca
+                      Soluciona: se quita el término "Mandante" de los títulos.
+                      ------------------------------------- */}
                   <h3 className="text-sm font-bold text-white font-mono uppercase tracking-wider flex items-center gap-2">
-                    <Users className="w-4 h-4 text-sky-400" /> Directorio de Clientes y Proyectos Mandantes
+                    <Users className="w-4 h-4 text-sky-400" /> Directorio de Clientes y Empresas
                   </h3>
+                  {/* ------------------- FIN MODIFICACION ------------------- */}
                   <p className="text-[11px] text-slate-400 mt-1 font-sans">
                     Visualiza todos los representantes de obra y constructores habilitados en el sistema junto a sus proyectos autorizados.
                   </p>
