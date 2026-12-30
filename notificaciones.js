@@ -1,4 +1,4 @@
-// -------------------- NOTIFICACIONES - Gary Choquehuanca --------------------
+// -------------------- NOTIFICACIONES --------------------
 // Avisa en el celular cuando cambia el estado de una solicitud del cliente
 import { AppState, LogBox, Platform } from "react-native";
 import * as Notifications from "expo-notifications";
