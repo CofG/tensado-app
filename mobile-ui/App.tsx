@@ -64,7 +64,10 @@ import {
   apiCreateSolicitud,
   apiResponderSolicitud,
   apiUpdateSolicitud,
-  apiLogout
+  apiLogout,
+  apiSincronizarNotificacionesLeidas,
+  apiMarcarNovedadesLeidas,
+  apiMarcarNotificacionLeida
 } from "./services/appApi";
 import {
   apiRevertirAprobacion,
@@ -75,9 +78,7 @@ import {
 import type { Obra } from "./services/apiTensado";
 import {
   calcularNovedades,
-  marcarNovedadesVistas,
   construirNotificaciones,
-  marcarNotificacionLeida,
   type Novedad
 } from "./services/novedades";
 import { GestionObras } from "./components/GestionObras";
@@ -139,6 +140,8 @@ export interface FlatUnitItem {
   empresa_cliente: string;
   cliente_id: number;
   tipo_elemento: string;
+  tipos_elemento?: string[];
+  resumen_elementos?: string;
   cantidad_tensados: number;
   fecha_tentativa: string;
   hora_tentativa: string;
@@ -174,6 +177,8 @@ export const getIndividualItemsForDate = (requests: any[], targetDateStr: string
           empresa_cliente: req.empresa_cliente || "Sin empresa registrada", // MODIFICADO - Gary Choquehuanca: muestra la empresa real del cliente
           cliente_id: req.cliente_id,
           tipo_elemento: req.tipo_elemento || "Elementos",
+          tipos_elemento: req.tipos_elemento,
+          resumen_elementos: req.resumen_elementos,
           cantidad_tensados: req.cantidad_tensados || 0,
           fecha_tentativa: reqFechaTentativa,
           hora_tentativa: req.hora_tentativa || "08:00",
@@ -278,6 +283,8 @@ export const getAllIndividualItems = (requests: any[]): FlatUnitItem[] => {
         empresa_cliente: req.empresa_cliente || "Sin empresa registrada", // MODIFICADO - Gary Choquehuanca: muestra la empresa real del cliente
         cliente_id: req.cliente_id,
         tipo_elemento: req.tipo_elemento || "Elementos",
+        tipos_elemento: req.tipos_elemento,
+        resumen_elementos: req.resumen_elementos,
         cantidad_tensados: req.cantidad_tensados || 0,
         fecha_tentativa: reqFechaTentativa,
         hora_tentativa: req.hora_tentativa || "08:00",
@@ -353,7 +360,14 @@ export const getAllIndividualItems = (requests: any[]): FlatUnitItem[] => {
   return result;
 };
 
-export const getTipoElementoLabel = (tipo: string): string => {
+export const getTipoElementoLabel = (tipo: string, tipos?: string[] | null): string => {
+  if (Array.isArray(tipos) && tipos.length > 0) {
+    const limpios = tipos.map((t) => String(t || "").trim()).filter(Boolean);
+    if (limpios.length > 1) return "Elementos";
+    if (limpios.length === 1) {
+      return /^tensado$/i.test(limpios[0]) ? "Anclajes" : limpios[0];
+    }
+  }
   const raw = (tipo || "").trim();
   if (!raw) return "Elementos";
   const partes = raw
@@ -366,31 +380,39 @@ export const getTipoElementoLabel = (tipo: string): string => {
   return unico;
 };
 
-export const getElementBadge = (tipo: string) => {
-  if (tipo?.includes(" × ")) return <span>{tipo}</span>;
-  const norm = (tipo || "").toLowerCase();
-  if (norm.includes("tensado")) {
+export const getElementBadge = (tipo: string, resumen?: string | null, tipos?: string[] | null) => {
+  const resumenTrim = (resumen || "").trim();
+  const tiposLimpios = Array.isArray(tipos) ? tipos.map((t) => String(t || "").trim()).filter(Boolean) : [];
+  const texto = resumenTrim || (tipo || "").trim() || tiposLimpios.join(" · ");
+
+  if (texto.includes(" × ") || texto.includes(" · ") || tiposLimpios.length > 1) {
+    return <span>{texto}</span>;
+  }
+
+  const label = texto || "Elemento";
+  const norm = label.toLowerCase();
+  if (norm.includes("tensado") || norm.includes("anclaje") || norm.includes("anc")) {
     return (
       <span className="px-2 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded font-mono text-[10px] font-bold uppercase tracking-wide inline-flex items-center gap-1">
-        🔗 Tensado
+        🔗 {label}
       </span>
     );
   } else if (norm.includes("perno")) {
     return (
       <span className="px-2 py-0.5 bg-sky-500/10 text-sky-400 border border-sky-500/20 rounded font-mono text-[10px] font-bold uppercase tracking-wide inline-flex items-center gap-1">
-        🔩 Perno
+        🔩 {label}
       </span>
     );
   } else if (norm.includes("arriostre") || norm.includes("arrioste") || norm.includes("arr")) {
     return (
       <span className="px-2 py-0.5 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded font-mono text-[10px] font-bold uppercase tracking-wide inline-flex items-center gap-1">
-        📐 Arrioste
+        📐 {label}
       </span>
     );
   } else {
     return (
       <span className="px-2 py-0.5 bg-slate-500/10 text-slate-400 border border-slate-500/20 rounded font-mono text-[10px] font-bold uppercase tracking-wide inline-flex items-center gap-1">
-        📦 {tipo || "Elemento"}
+        📦 {label}
       </span>
     );
   }
@@ -1652,7 +1674,10 @@ export default function App() {
     if (!currentUser) return;
     setClientHistLoading(true);
     try {
-      const data = await apiGetClientSolicitudes(currentUser.id);
+      const [data] = await Promise.all([
+        apiGetClientSolicitudes(currentUser.id),
+        apiSincronizarNotificacionesLeidas(currentUser.id)
+      ]);
       const normalized = data.map((item: any) => ({
         ...item,
         fecha_tentativa: item.fecha_tentativa ? item.fecha_tentativa.substring(0, 10) : ""
@@ -1661,6 +1686,7 @@ export default function App() {
       const notifs = construirNotificaciones(normalized);
       setNotificaciones(notifs);
       setUnreadNotifCount(notifs.filter((n) => !n.leida).length);
+      setNotifVersion((v) => v + 1);
     } catch (e) {
       console.error(e);
     } finally {
@@ -1688,11 +1714,11 @@ export default function App() {
     setNotifVersion((v) => v + 1);
   };
 
-  // Las notificaciones salen de las solicitudes: marcar como leída guarda el estado visto
+  // Las notificaciones salen de las solicitudes: marcar como leída guarda en servidor y respaldo local
   const markNotificationAsRead = (notifId: number) => {
     const solicitud = clientHistory.find((s) => s.id === notifId);
     if (!solicitud) return;
-    marcarNotificacionLeida(solicitud);
+    void apiMarcarNotificacionLeida(solicitud);
     syncNotificacionesFromHistory();
   };
 
@@ -3520,7 +3546,7 @@ export const ClientContent: React.FC<ClientContentProps> = (props) => {
     [props.clientHistory, versionAvisos, props.notifVersion]
   );
   const descartar = () => {
-    marcarNovedadesVistas(novedades);
+    void apiMarcarNovedadesLeidas(novedades);
     setVersionAvisos((v) => v + 1);
     props.onNovedadesDescartadas?.();
   };
@@ -4121,7 +4147,7 @@ const ClientContentBase: React.FC<ClientContentProps> = ({
                       <td className="py-3.5 px-4 font-sans font-bold text-white text-xs">{item.nombre_obra}</td>
                       <td className="py-3.5 px-4">
                         <div className="flex flex-col gap-1.5">
-                          {getElementBadge(item.tipo_elemento)}
+                          {getElementBadge(item.tipo_elemento, item.resumen_elementos, item.tipos_elemento)}
                           <span className="text-[10px] text-slate-400 font-medium">
                             {item.tipo_programacion || "Día Único"}
                           </span>
@@ -4754,7 +4780,7 @@ export const AdminContent: React.FC<AdminContentProps> = ({
                               {renderBadgeHTML(item.estado)}
                             </div>
                             <p className="text-[10px] text-slate-700 font-mono font-medium">
-                              {item.tipo_elemento || "Anclajes"}: <span className="text-red-700 font-extrabold bg-red-50 px-1.5 py-0.5 rounded border border-red-200">{item.cantidad_tensados} pts</span>
+                              {item.resumen_elementos || item.tipo_elemento || "Anclajes"}: <span className="text-red-700 font-extrabold bg-red-50 px-1.5 py-0.5 rounded border border-red-200">{item.cantidad_tensados} pts</span>
                             </p>
                             {item.nomenclaturas && (
                               <p className="text-[10px] text-slate-700 font-mono bg-white p-1.5 rounded border border-slate-200 break-all" title={item.nomenclaturas}>
@@ -4877,7 +4903,7 @@ export const AdminContent: React.FC<AdminContentProps> = ({
                       {item.nomenclaturas && (
                         <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-200 text-[11px]">
                           <p className="text-[9px] font-mono text-slate-500 uppercase tracking-widest mb-1">
-                            Identificadores de {getTipoElementoLabel(item.tipo_elemento)} ({item.cantidad_tensados}):
+                            Identificadores de {getTipoElementoLabel(item.tipo_elemento, item.tipos_elemento)} ({item.cantidad_tensados}):
                           </p>
                           <p className="text-[11px] font-mono text-red-700 font-extrabold break-all">
                             🏷️ {getCleanNomenclaturasList(item.nomenclaturas)}
@@ -4887,9 +4913,9 @@ export const AdminContent: React.FC<AdminContentProps> = ({
 
                       <div className="flex justify-between items-center text-[10px] text-slate-500 font-mono pt-2 border-t border-slate-150 gap-2 flex-wrap">
                         <span className="text-slate-600 font-bold">
-                          {item.tipo_elemento?.includes(" · ")
-                            ? `${item.tipo_elemento} (${item.cantidad_tensados} pts · ${item.tipo_programacion === "Semana Completa" ? "Semanal" : "Día Único"})`
-                            : `${getTipoElementoLabel(item.tipo_elemento)}: ${item.cantidad_tensados} pts (${item.tipo_programacion === "Semana Completa" ? "Semanal" : "Día Único"})`}
+                          {(item.resumen_elementos || item.tipo_elemento || "").includes(" · ") || (item.resumen_elementos || item.tipo_elemento || "").includes(" × ")
+                            ? `${item.resumen_elementos || item.tipo_elemento} (${item.cantidad_tensados} pts · ${item.tipo_programacion === "Semana Completa" ? "Semanal" : "Día Único"})`
+                            : `${getTipoElementoLabel(item.tipo_elemento, item.tipos_elemento)}: ${item.cantidad_tensados} pts (${item.tipo_programacion === "Semana Completa" ? "Semanal" : "Día Único"})`}
                         </span>
                         <span className="bg-red-50 px-2.5 py-0.5 rounded text-red-700 border border-red-200 font-bold">Tentativo: {item.fecha_tentativa} {item.hora_tentativa} hrs</span>
                       </div>
@@ -4936,7 +4962,7 @@ export const AdminContent: React.FC<AdminContentProps> = ({
                   <p className="text-slate-600">Tentativo: <strong className="text-red-700 font-mono font-bold">{adminSelected.fecha_tentativa} a las {adminSelected.hora_tentativa} hrs</strong></p>
                   <p className="text-slate-600">
                     Puntos: <strong className="text-red-700 font-mono font-bold">
-                      {adminSelected.cantidad_tensados} puntos ({adminSelected.tipo_elemento?.includes(" · ") ? adminSelected.tipo_elemento : getTipoElementoLabel(adminSelected.tipo_elemento)})
+                      {adminSelected.cantidad_tensados} puntos ({(adminSelected.resumen_elementos || adminSelected.tipo_elemento || "").includes(" · ") || (adminSelected.resumen_elementos || adminSelected.tipo_elemento || "").includes(" × ") ? (adminSelected.resumen_elementos || adminSelected.tipo_elemento) : getTipoElementoLabel(adminSelected.tipo_elemento, adminSelected.tipos_elemento)})
                     </strong>
                   </p>
                   <p className="text-slate-600">Rango original: <strong className="text-slate-700 font-bold font-mono">{adminSelected.tipo_programacion || "Día Único"}</strong></p>
@@ -5209,7 +5235,7 @@ export const AdminContent: React.FC<AdminContentProps> = ({
                         <td className="py-3 px-3 font-semibold text-slate-200 font-sans">{item.nombre_obra}</td>
                         <td className="py-3 px-3">
                           <div className="mb-1">
-                            {getElementBadge(item.tipo_elemento)}
+                            {getElementBadge(item.tipo_elemento, item.resumen_elementos, item.tipos_elemento)}
                           </div>
                           <span className="text-[10px] text-slate-300 font-bold block">
                             📅 {item.fecha_tentativa}

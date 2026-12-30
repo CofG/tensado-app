@@ -101,9 +101,11 @@ export const GestionObras: React.FC<{ permisos?: any }> = ({ permisos }) => {
     }
   };
 
-  const nombreUsuario = (id: number) => {
+  const nombreUsuario = (id: number, empresaObra?: string | null) => {
     const u = usuariosTensado.find((x) => x.usuario_id === id);
-    return u ? `${u.nombre} (${u.username})` : `Usuario #${id}`;
+    const emp = String(empresaObra || u?.empresa || "").trim();
+    const base = u ? `${u.nombre} (${u.username})` : `Usuario #${id}`;
+    return emp ? `${base} — ${emp}` : base;
   };
 
   const cargarAsignaciones = async (obra: Obra) => {
@@ -267,7 +269,7 @@ export const GestionObras: React.FC<{ permisos?: any }> = ({ permisos }) => {
             {asignaciones.length === 0 && <p className="text-xs text-slate-600 font-mono">Ningún usuario asignado.</p>}
             {asignaciones.map((a) => (
               <div key={a.obra_usuario_id} className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono border-b border-slate-200 pb-2 min-w-0">
-                <span className="text-slate-900 font-semibold min-w-0 break-words flex-1">{nombreUsuario(a.usuario_id)}</span>
+                <span className="text-slate-900 font-semibold min-w-0 break-words flex-1">{nombreUsuario(a.usuario_id, a.empresa)}</span>
                 {puedeEditar && (
                 <button
                   onClick={() => quitarUsuario(a)}

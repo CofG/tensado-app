@@ -48,7 +48,7 @@ async function cargarEmpresasLocales(): Promise<void> {
   } catch (_) {}
 }
 
-function guardarEmpresaLocal(email?: string, empresa?: string, usuarioId?: number) {
+export function guardarEmpresaLocal(email?: string, empresa?: string, usuarioId?: number) {
   const emp = String(empresa || "").trim();
   if (!emp) return;
   hidratarEmpresasDesdeLs();
